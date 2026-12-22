@@ -1,6 +1,7 @@
 mod day1;
 mod day2;
 mod day3;
+mod day4;
 
 use std::{env, fs};
 
@@ -20,6 +21,7 @@ fn main() {
         "2_2" => day2::day2_2(contents),
         "3_1" => day3::day3_1(contents),
         "3_2" => day3::day3_2(contents),
+        "4_1" => day4::day4_1(contents),
         _ => panic!("NOPE"),
     }
 }
