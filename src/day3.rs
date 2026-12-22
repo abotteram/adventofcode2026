@@ -4,6 +4,12 @@ struct Grid {
     height: usize,
 }
 
+#[derive(Clone, Copy)]
+struct Vec2D {
+    x: isize,
+    y: isize,
+}
+
 impl Grid {
     fn from_string(input: String) -> Self {
         let data = input.into_bytes();
@@ -16,9 +22,13 @@ impl Grid {
         }
     }
 
-    fn get(&self, x: usize, y: usize) -> Option<u8> {
-        if x < self.width && y < self.height {
-            Some(self.data[y * (self.width + 1) + x])
+    fn get(&self, location: Vec2D) -> Option<u8> {
+        if location.x >= 0
+            && (location.x as usize) < self.width
+            && location.y >= 0
+            && (location.y as usize) < self.height
+        {
+            Some(self.data[(location.y as usize) * (self.width + 1) + (location.x as usize)])
         } else {
             None
         }
@@ -29,11 +39,22 @@ impl Grid {
     }
 }
 
+impl Vec2D {
+    fn rotate_90_clockwise(&mut self) {
+        (self.x, self.y) = (-self.y, self.x);
+    }
+}
+
 fn count_squares(grid: &Grid) -> i32 {
     let mut square_count = 0;
     for y in 0..grid.height {
         for x in 0..grid.width {
-            let char: u8 = grid.get(x, y).unwrap();
+            let char: u8 = grid
+                .get(Vec2D {
+                    x: x as isize,
+                    y: y as isize,
+                })
+                .unwrap();
             if char == b'.' {
                 continue;
             }
@@ -43,10 +64,16 @@ fn count_squares(grid: &Grid) -> i32 {
                 if y + square_size >= grid.height || x + square_size >= grid.width {
                     break;
                 }
-                if grid.get(x + square_size, y).unwrap() == b'#'
-                    && grid.get(x, y + square_size).unwrap() == b'#'
-                    && grid.get(x + square_size, y + square_size).unwrap() == b'#'
-                {
+
+                if is_square(
+                    grid,
+                    x,
+                    y,
+                    Vec2D {
+                        x: square_size as isize,
+                        y: 0,
+                    },
+                ) {
                     square_count += 1;
                 }
 
@@ -58,9 +85,26 @@ fn count_squares(grid: &Grid) -> i32 {
     return square_count;
 }
 
+fn is_square(grid: &Grid, x: usize, y: usize, vec: Vec2D) -> bool {
+    let mut loc = Vec2D {
+        x: x as isize,
+        y: y as isize,
+    };
+    let mut vec = vec;
+    for _corner in 0..4 {
+        if grid.get(loc).unwrap() == b'.' {
+            return false;
+        }
+        loc.x += vec.x;
+        loc.y += vec.y;
+        vec.rotate_90_clockwise();
+    }
+    true
+}
+
 pub fn day3_1(contents: String) {
     let grid = Grid::from_string(contents);
     let answer = count_squares(&grid);
     grid.print();
-    println!("Answer: {}", answer);
+    println!("\nAnswer: {}", answer);
 }
