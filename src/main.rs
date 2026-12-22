@@ -19,6 +19,7 @@ fn main() {
         "2_1" => day2::day2_1(contents),
         "2_2" => day2::day2_2(contents),
         "3_1" => day3::day3_1(contents),
+        "3_2" => day3::day3_2(contents),
         _ => panic!("NOPE"),
     }
 }

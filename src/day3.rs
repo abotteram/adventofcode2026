@@ -49,13 +49,7 @@ fn count_squares(grid: &Grid) -> i32 {
     let mut square_count = 0;
     for y in 0..grid.height {
         for x in 0..grid.width {
-            let char: u8 = grid
-                .get(Vec2D {
-                    x: x as isize,
-                    y: y as isize,
-                })
-                .unwrap();
-            if char == b'.' {
+            if grid.get(Vec2D { x: x as isize, y: y as isize }).unwrap() == b'.' {
                 continue;
             }
             let mut square_size = 1;
@@ -85,6 +79,31 @@ fn count_squares(grid: &Grid) -> i32 {
     return square_count;
 }
 
+fn count_squares_rotated(grid: &Grid) -> i32 {
+    let mut square_count = 0;
+    for y in 0..grid.height {
+        for x in 0..grid.width {
+            if grid.get(Vec2D { x: x as isize, y: y as isize }).unwrap() == b'.' {
+                continue;
+            }
+            // Only search the bottom right of the tree, including the same row, excluding the same column. * = search
+            //
+            // . . . . . 
+            // . # * * * 
+            // . . * * *
+            // . . * * *
+            for dx in 1..(grid.width - x) {
+                for dy in 0..(grid.height - y) {
+                    if is_square(grid, x, y, Vec2D { x: dx as isize, y: dy as isize }) {
+                        square_count += 1;
+                    }
+                }
+            }
+        }
+    }
+    square_count
+}
+
 fn is_square(grid: &Grid, x: usize, y: usize, vec: Vec2D) -> bool {
     let mut loc = Vec2D {
         x: x as isize,
@@ -92,7 +111,7 @@ fn is_square(grid: &Grid, x: usize, y: usize, vec: Vec2D) -> bool {
     };
     let mut vec = vec;
     for _corner in 0..4 {
-        if grid.get(loc).unwrap() == b'.' {
+        if grid.get(loc).unwrap_or(b'.') == b'.' {
             return false;
         }
         loc.x += vec.x;
@@ -105,6 +124,13 @@ fn is_square(grid: &Grid, x: usize, y: usize, vec: Vec2D) -> bool {
 pub fn day3_1(contents: String) {
     let grid = Grid::from_string(contents);
     let answer = count_squares(&grid);
+    grid.print();
+    println!("\nAnswer: {}", answer);
+}
+
+pub fn day3_2(contents: String) {
+    let grid = Grid::from_string(contents);
+    let answer = count_squares_rotated(&grid);
     grid.print();
     println!("\nAnswer: {}", answer);
 }
